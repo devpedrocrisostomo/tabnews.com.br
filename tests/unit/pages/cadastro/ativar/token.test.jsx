@@ -60,4 +60,42 @@ describe('pages > cadastro > ativar > [token]', () => {
 
     expect(screen.queryByRole('link', { name: 'entrar na sua conta' })).not.toBeInTheDocument();
   });
+
+  it('should show the loading message while the token is not available yet', () => {
+    useRouter.mockReturnValue({ query: {} });
+    vi.stubGlobal('fetch', vi.fn());
+
+    render(<ActiveUser />);
+
+    expect(screen.getByText('Verificando Token de Ativação...')).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('should show a connection error message when the request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    render(<ActiveUser />);
+
+    expect(
+      await screen.findByText('Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
+  });
+
+  it('should show an error message when the response is not a valid JSON', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        status: 504,
+        statusText: '',
+        json: () => Promise.reject(new SyntaxError('Unexpected token')),
+      }),
+    );
+
+    render(<ActiveUser />);
+
+    expect(
+      await screen.findByText('Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.'),
+    ).toBeInTheDocument();
+  });
 });

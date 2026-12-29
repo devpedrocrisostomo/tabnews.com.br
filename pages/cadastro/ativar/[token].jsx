@@ -12,7 +12,7 @@ export default function ActiveUser() {
 
   const [globalMessage, setGlobalMessage] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleActivateUser = async (token) => {
     try {
@@ -35,17 +35,12 @@ export default function ActiveUser() {
         return;
       }
 
-      if (response.status >= 400 && response.status <= 503) {
-        const responseBody = await response.json();
-        setGlobalMessage(createErrorMessage(responseBody));
-        setIsSuccess(false);
-        return;
-      }
-
+      const responseBody = await response.json();
+      setGlobalMessage(createErrorMessage(responseBody));
       setIsSuccess(false);
-      throw new Error(response.statusText);
     } catch (error) {
-      setGlobalMessage(error.message);
+      setGlobalMessage('Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.');
+      setIsSuccess(false);
     } finally {
       setIsLoading(false);
     }

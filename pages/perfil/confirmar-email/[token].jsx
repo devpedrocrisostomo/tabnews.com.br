@@ -12,7 +12,7 @@ export default function ConfirmEmail() {
   const { fetchUser } = useUser();
   const [globalMessage, setGlobalMessage] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleEmailConfirmation = async (token, updateUserCache) => {
     try {
@@ -35,21 +35,16 @@ export default function ConfirmEmail() {
         return;
       }
 
-      if (response.status >= 400 && response.status <= 503) {
-        const responseBody = await response.json();
-        setGlobalMessage(
-          createErrorMessage(responseBody, {
-            omitErrorId: [400, 404].includes(response.status),
-          }),
-        );
-        setIsSuccess(false);
-        return;
-      }
-
+      const responseBody = await response.json();
+      setGlobalMessage(
+        createErrorMessage(responseBody, {
+          omitErrorId: [400, 404].includes(response.status),
+        }),
+      );
       setIsSuccess(false);
-      throw new Error(response.statusText);
     } catch (error) {
-      setGlobalMessage(error.message);
+      setGlobalMessage('Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.');
+      setIsSuccess(false);
     } finally {
       setIsLoading(false);
     }
